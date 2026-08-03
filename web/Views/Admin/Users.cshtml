@@ -1,0 +1,33 @@
+@model IReadOnlyList<UserListItem>
+@{ ViewData["Title"] = "Usuarios"; }
+
+<div class="page-heading">
+    <div><h1>Usuarios</h1></div>
+    <a asp-action="CreateUser" class="btn btn-primary app-primary">+ Nuevo usuario</a>
+</div>
+
+<div class="data-card">
+    <div class="table-responsive">
+        <table class="app-table">
+            <thead><tr><th>Usuario</th><th>Contacto</th><th>Rol</th><th>Estado</th><th>Creado</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td><div class="identity-cell"><span class="mini-avatar">@user.FullName[0]</span><div><strong>@user.FullName</strong><small>@@@user.UserName</small></div></div></td>
+                    <td>@user.Email</td>
+                    <td><span class="role-pill">@user.Roles</span></td>
+                    <td><span class="status-pill @user.Status">@(user.Status == "active" ? "Activo" : "Inactivo")</span></td>
+                    <td>@user.CreatedAt.ToString("dd MMM yyyy")</td>
+                    <td class="text-end">
+                        <a asp-action="EditUserProfile" asp-route-id="@user.UserId" class="btn-link-action">Editar perfil</a>
+                        <form asp-action="ToggleUser" asp-route-id="@user.UserId" method="post">
+                            <button class="btn-link-action" type="submit">@(user.Status == "active" ? "Desactivar" : "Activar")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,13 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Error"; }
+
+<div class="empty-state narrow license-error-card">
+    <span class="empty-icon">!</span>
+    <h1>Ocurrio un error</h1>
+    <p>No se pudo completar la solicitud.</p>
+    @if (Model.ShowRequestId)
+    {
+        <small class="muted">Referencia: @Model.RequestId</small>
+    }
+    <div class="mt-4"><a asp-controller="Home" asp-action="Index" class="btn btn-primary app-primary">Volver</a></div>
+</div>

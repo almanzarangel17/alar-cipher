@@ -1,0 +1,125 @@
+@model IReadOnlyList<MyLicenseItem>
+@{
+    ViewData["Title"] = "Mis licencias";
+    var showRevoked = ViewBag.ShowRevoked is not bool value || value;
+    var search = ViewBag.Search as string ?? string.Empty;
+    var revokedCount = ViewBag.RevokedCount is int count ? count : Model.Count(x => x.Status == "revoked");
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Mis licencias</h1>
+        <p>Archivos para validacion offline.</p>
+    </div>
+    <div class="dropdown license-menu">
+        <button class="btn btn-quiet license-menu-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Opciones">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end app-dropdown">
+            @if (showRevoked && revokedCount > 0)
+            {
+                <a asp-action="Index" asp-route-showRevoked="false" asp-route-q="@search" class="dropdown-item">Ocultar revocadas</a>
+            }
+            else if (!showRevoked)
+            {
+                <a asp-action="Index" asp-route-showRevoked="true" asp-route-q="@search" class="dropdown-item">Mostrar revocadas (@revokedCount)</a>
+            }
+            <a asp-action="DownloadTrustBundle" class="dropdown-item">Descargar claves</a>
+            <a asp-action="DownloadRevocations" class="dropdown-item">Descargar revocaciones</a>
+        </div>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="client-license-search mb-4">
+    <input type="hidden" name="showRevoked" value="@showRevoked.ToString().ToLowerInvariant()" />
+    <input name="q" value="@search" class="form-control app-input" placeholder="Buscar por apodo" autocomplete="off" />
+    @if (!string.IsNullOrWhiteSpace(search))
+    {
+        <a asp-action="Index" asp-route-showRevoked="@showRevoked" class="btn-link-action">Limpiar</a>
+    }
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="data-card empty-state">
+        <span class="empty-icon">L</span>
+        <h2>@(!string.IsNullOrWhiteSpace(search) ? "Sin resultados" : showRevoked ? "Sin licencias" : "Sin licencias visibles")</h2>
+        @if (!showRevoked && revokedCount > 0)
+        {
+            <p>Hay licencias revocadas ocultas por el filtro.</p>
+        }
+    </div>
+}
+else
+{
+    <div class="license-grid">
+    @foreach (var license in Model)
+    {
+        <article class="license-card">
+            <div class="license-top">
+                <div>
+                    <p class="eyebrow">@license.ProductName</p>
+                    <h2>@(string.IsNullOrWhiteSpace(license.DisplayName) ? license.PlanName : license.DisplayName)</h2>
+                    @if (!string.IsNullOrWhiteSpace(license.DisplayName))
+                    {
+                        <small class="d-block">@license.PlanName</small>
+                    }
+                </div>
+                <span class="status-pill @license.Status">@UiText.LicenseStatus(license.Status)</span>
+            </div>
+
+            <div class="license-key">
+                <small>LICENCIA</small>
+                <strong><a asp-action="AccessLink" asp-route-licenseNumber="@license.LicenseNumber">@license.LicenseNumber</a></strong>
+            </div>
+
+            <div class="license-meta">
+                <div><small>INICIO</small><strong>@license.StartsAt.ToString("dd MMM yyyy")</strong></div>
+                <div><small>VENCIMIENTO</small><strong>@(license.ExpiresAt?.ToString("dd MMM yyyy") ?? "Sin limite")</strong></div>
+                <div><small>DISPOSITIVOS</small><strong>@license.Activations.Count / @license.MaxDevices</strong></div>
+            </div>
+
+            <div class="device-section">
+                <div class="section-title">
+                    <strong>Dispositivos activos</strong>
+                    @if (license.Status == "active" && license.Activations.Count < license.MaxDevices)
+                    {
+                        <form asp-action="Activate" method="post">
+                            <input type="hidden" name="assignmentId" value="@license.AssignmentId" />
+                            <button type="submit" class="btn-link-action">+ Activar este dispositivo</button>
+                        </form>
+                    }
+                </div>
+
+                @if (license.Activations.Count == 0)
+                {
+                    <p class="muted mb-0">No hay dispositivos activados.</p>
+                }
+
+                @foreach (var device in license.Activations)
+                {
+                    <div class="device-row">
+                        <span class="device-dot"></span>
+                        <div>
+                            <strong>@device.DeviceName</strong>
+                            <small>@device.Platform - desde @device.ActivatedAt.ToString("dd/MM/yyyy")</small>
+                        </div>
+                        <form asp-action="Deactivate" method="post">
+                            <input type="hidden" name="activationId" value="@device.ActivationId" />
+                            <button type="submit" class="btn-link-action danger">Desactivar</button>
+                        </form>
+                    </div>
+                }
+            </div>
+
+            @if (license.Status == "active")
+            {
+                <div class="license-actions">
+                    <a asp-action="Download" asp-route-licenseId="@license.LicenseId" class="btn btn-quiet">Descargar .pql</a>
+                    <a asp-action="AccessLink" asp-route-licenseNumber="@license.LicenseNumber" class="btn btn-primary app-primary">Abrir licencia</a>
+                </div>
+            }
+        </article>
+    }
+    </div>
+}

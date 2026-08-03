@@ -1,0 +1,22 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Resumen"; }
+
+<div class="page-heading">
+    <div><h1>Resumen</h1></div>
+    <a asp-action="CreateLicense" class="btn btn-primary app-primary">+ Nueva licencia</a>
+</div>
+
+<section class="metric-grid">
+    <article class="metric-card accent"><span>Licencias activas</span><strong>@Model.ActiveLicenses</strong></article>
+    <article class="metric-card"><span>Usuarios</span><strong>@Model.Users</strong></article>
+    <article class="metric-card"><span>Clientes</span><strong>@Model.Customers</strong></article>
+    <article class="metric-card warning"><span>Revocadas</span><strong>@Model.RevokedLicenses</strong></article>
+</section>
+
+<section class="quick-grid">
+    <a asp-action="Licenses" class="quick-card"><span class="quick-icon">L</span><strong>Licencias</strong><b>+</b></a>
+    @if (User.IsInRole("administrator"))
+    {
+        <a asp-action="Users" class="quick-card"><span class="quick-icon">U</span><strong>Usuarios</strong><b>+</b></a>
+    }
+</section>

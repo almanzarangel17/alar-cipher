@@ -1,0 +1,24 @@
+@model EditPlanViewModel
+@{ ViewData["Title"] = "Editar plan"; }
+
+<div class="page-heading compact"><div><h1>Editar plan</h1><p>@Model.Code</p></div></div>
+
+<div class="form-card">
+    <form asp-action="EditPlan" method="post">
+        <input asp-for="PlanId" type="hidden" />
+        <input asp-for="ProductId" type="hidden" />
+        <input asp-for="ProductName" type="hidden" />
+        <input asp-for="Code" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="form-grid">
+            <div class="field-group"><label asp-for="Name"></label><input asp-for="Name" class="form-control app-input" /><span asp-validation-for="Name" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="ValidityDays"></label><input asp-for="ValidityDays" class="form-control app-input" /><span asp-validation-for="ValidityDays" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="MaxUsers"></label><input asp-for="MaxUsers" class="form-control app-input" /><span asp-validation-for="MaxUsers" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="MaxDevicesPerUser"></label><input asp-for="MaxDevicesPerUser" class="form-control app-input" /><span asp-validation-for="MaxDevicesPerUser" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="OfflineGraceHours"></label><input asp-for="OfflineGraceHours" class="form-control app-input" /><span asp-validation-for="OfflineGraceHours" class="field-error"></span></div>
+            <div class="field-group toggle-field"><label><input asp-for="IsActive" /> <span>Plan activo</span></label></div>
+        </div>
+        <div class="form-actions"><a asp-action="Plans" class="btn btn-quiet">Cancelar</a><button type="submit" class="btn btn-primary app-primary">Guardar</button></div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

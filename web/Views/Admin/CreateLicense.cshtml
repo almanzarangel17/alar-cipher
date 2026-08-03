@@ -1,0 +1,30 @@
+@model CreateLicenseViewModel
+@{ ViewData["Title"] = "Emitir licencia"; }
+
+<div class="page-heading compact"><div><h1>Nueva licencia</h1></div></div>
+<div class="form-card narrow-form">
+    @if (Model.Customers.Count == 0)
+    {
+        <div class="notice-box">Primero debes <a asp-action="CreateUser">crear un usuario con rol Cliente</a>.</div>
+    }
+    <form asp-action="CreateLicense" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="field-group">
+            <label asp-for="DisplayName"></label>
+            <input asp-for="DisplayName" class="form-control app-input" placeholder="Ej: Teams laboratorio, Editor de video Juan" />
+            <small class="form-text">Nombre interno para reconocer la licencia.</small>
+            <span asp-validation-for="DisplayName" class="field-error"></span>
+        </div>
+        <div class="field-group"><label asp-for="UserId"></label><select asp-for="UserId" class="form-select app-input"><option value="">Selecciona un cliente</option>@foreach (var customer in Model.Customers) { <option value="@customer.UserId">@customer.DisplayName</option> }</select><span asp-validation-for="UserId" class="field-error"></span></div>
+        <div class="field-group"><label asp-for="PlanId"></label><select asp-for="PlanId" class="form-select app-input"><option value="">Selecciona un plan</option>@foreach (var plan in Model.Plans) { <option value="@plan.PlanId">@plan.DisplayName</option> }</select><span asp-validation-for="PlanId" class="field-error"></span></div>
+        <div class="field-group"><label asp-for="ValidityMonths"></label><input asp-for="ValidityMonths" class="form-control app-input" placeholder="Usar vigencia del plan" /><span asp-validation-for="ValidityMonths" class="field-error"></span></div>
+        <div class="field-group">
+            <label asp-for="RedirectTemplate"></label>
+            <input asp-for="RedirectTemplate" class="form-control app-input" placeholder="http://127.0.0.1:5128, cipher://launch o C:\Apps\MiApp" />
+            <small class="form-text">URL, protocolo o ruta local. Variables: {licenseNumber}, {userId}, {productCode}.</small>
+            <span asp-validation-for="RedirectTemplate" class="field-error"></span>
+        </div>
+        <div class="form-actions"><a asp-action="Licenses" class="btn btn-quiet">Cancelar</a><button type="submit" class="btn btn-primary app-primary" disabled="@(Model.Customers.Count == 0)">Emitir y asignar</button></div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

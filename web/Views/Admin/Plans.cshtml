@@ -1,0 +1,26 @@
+@model IReadOnlyList<PlanListItem>
+@{ ViewData["Title"] = "Planes"; }
+
+<div class="page-heading"><div><h1>Planes</h1></div><a asp-action="CreatePlan" class="btn btn-primary app-primary">+ Nuevo plan</a></div>
+
+<div class="data-card">
+    <div class="table-responsive">
+        <table class="app-table compact-table">
+            <thead><tr><th>Plan</th><th>Vigencia</th><th>Usuarios</th><th>Dispositivos</th><th>Offline</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var plan in Model)
+            {
+                <tr>
+                    <td><strong>@plan.Name</strong><small class="d-block">@plan.Code</small></td>
+                    <td>@(plan.ValidityDays is null ? "Sin limite" : $"{plan.ValidityDays} dias")</td>
+                    <td>@plan.MaxUsers</td>
+                    <td>@plan.MaxDevicesPerUser</td>
+                    <td>@plan.OfflineGraceHours h</td>
+                    <td><span class="status-pill @(plan.IsActive ? "active" : "disabled")">@(plan.IsActive ? "Activo" : "Inactivo")</span></td>
+                    <td class="text-end"><a asp-action="EditPlan" asp-route-id="@plan.PlanId" class="btn-link-action">Editar</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

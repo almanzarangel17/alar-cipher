@@ -1,0 +1,6 @@
+{
+  "ConnectionStrings": {
+    "LicensingDatabase": "Server=localhost\\SQLEXPRESS;Database=PostQuantumLicensing;Trusted_Connection=True;TrustServerCertificate=True;"
+  },
+  "SeedDemoAdmin": false
+}

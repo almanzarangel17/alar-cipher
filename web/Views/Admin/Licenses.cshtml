@@ -1,0 +1,121 @@
+@model IReadOnlyList<AdminLicenseItem>
+@{
+    var isRevokedScreen = ViewBag.IsRevokedScreen is bool value && value;
+    var selectedCustomer = ViewBag.SelectedCustomer as string ?? string.Empty;
+    var selectedPlan = ViewBag.SelectedPlan as string ?? string.Empty;
+    var customers = ViewBag.FilterCustomers as string[] ?? Array.Empty<string>();
+    var plans = ViewBag.FilterPlans as string[] ?? Array.Empty<string>();
+    var revokedCount = ViewBag.RevokedCount is int count ? count : 0;
+    var filterAction = isRevokedScreen ? "RevokedLicenses" : "Licenses";
+    ViewData["Title"] = isRevokedScreen ? "Licencias revocadas" : "Licencias";
+}
+
+<div class="page-heading license-heading">
+    <div><h1>@(isRevokedScreen ? "Licencias revocadas" : "Licencias")</h1></div>
+
+    <form asp-action="@filterAction" method="get" class="license-filter-bar">
+        <select name="customer" class="form-select filter-input" aria-label="Filtrar por cliente">
+            <option value="">Cliente</option>
+            @foreach (var customer in customers)
+            {
+                <option value="@customer" selected="@(customer == selectedCustomer)">@customer</option>
+            }
+        </select>
+        <select name="plan" class="form-select filter-input" aria-label="Filtrar por plan">
+            <option value="">Plan</option>
+            @foreach (var plan in plans)
+            {
+                <option value="@plan" selected="@(plan == selectedPlan)">@plan</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-quiet filter-button">Filtrar</button>
+        @if (!string.IsNullOrWhiteSpace(selectedCustomer) || !string.IsNullOrWhiteSpace(selectedPlan))
+        {
+            <a asp-action="@filterAction" class="btn-link-action">Limpiar</a>
+        }
+    </form>
+
+    <div class="license-heading-actions">
+        @if (isRevokedScreen)
+        {
+            <a asp-action="Licenses" class="btn btn-quiet">Ver activas</a>
+        }
+        else if (revokedCount > 0)
+        {
+            <a asp-action="RevokedLicenses" class="btn btn-quiet">Revocadas (@revokedCount)</a>
+        }
+        <a asp-action="CreateLicense" class="btn btn-primary app-primary">+ Emitir licencia</a>
+    </div>
+</div>
+
+<div class="data-card">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <span class="empty-icon">L</span>
+            <h2>@(isRevokedScreen ? "Sin revocadas" : "Sin licencias visibles")</h2>
+            <p>@(isRevokedScreen ? "Sin historial revocado." : "Emite una licencia o limpia los filtros.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="app-table compact-table admin-license-table">
+                <colgroup>
+                    <col class="license-col" />
+                    <col class="customer-col" />
+                    <col class="product-col" />
+                    <col class="date-col" />
+                    <col class="status-col" />
+                    <col class="actions-col" />
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>Licencia</th>
+                        <th>Cliente</th>
+                        <th>Producto / plan</th>
+                        <th>Vigencia</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    var displayName = string.IsNullOrWhiteSpace(item.DisplayName) ? "Sin apodo" : item.DisplayName;
+                    var redirect = string.IsNullOrWhiteSpace(item.RedirectTemplate) ? "sin configurar" : item.RedirectTemplate;
+                    <tr>
+                        <td>
+                            <strong class="truncate-line" title="@displayName">@displayName</strong>
+                            <small class="d-block license-code truncate-line" title="@item.LicenseNumber">@item.LicenseNumber</small>
+                            <small class="d-block muted truncate-line" title="/license/@item.LicenseNumber">/license/@item.LicenseNumber</small>
+                        </td>
+                        <td>
+                            <span class="truncate-line" title="@item.CustomerName">@item.CustomerName</span>
+                        </td>
+                        <td>
+                            <strong class="truncate-line" title="@item.ProductName">@item.ProductName</strong>
+                            <small class="d-block truncate-line" title="@item.PlanName">@item.PlanName</small>
+                            <small class="d-block muted truncate-line" title="@redirect">Destino: @redirect</small>
+                        </td>
+                        <td>
+                            @item.StartsAt.ToString("dd/MM/yyyy")
+                            <small class="d-block">hasta @(item.ExpiresAt?.ToString("dd/MM/yyyy") ?? "sin limite")</small>
+                        </td>
+                        <td><span class="status-pill @item.Status">@UiText.LicenseStatus(item.Status)</span></td>
+                        <td class="text-end">
+                            <a asp-action="EditLicenseRedirect" asp-route-id="@item.LicenseId" class="btn-link-action">Editar destino</a>
+                            @if (item.Status == "active")
+                            {
+                                <form asp-action="RevokeLicense" asp-route-id="@item.LicenseId" method="post" onsubmit="return confirm('Revocar esta licencia?');">
+                                    <button type="submit" class="btn-link-action danger">Revocar</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

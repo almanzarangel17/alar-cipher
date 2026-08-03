@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Licencia no valida";
+}
+
+<div class="empty-state narrow license-error-card">
+    <span class="empty-icon">!</span>
+    <p class="eyebrow">@ViewBag.CodeLabel</p>
+    <h1>No pudimos autorizar el acceso</h1>
+    <p>@ViewBag.Message</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary app-primary">Volver al portal</a>
+</div>

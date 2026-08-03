@@ -1,0 +1,20 @@
+@model EditUserProfileViewModel
+@{ ViewData["Title"] = "Editar perfil"; }
+
+<div class="page-heading compact"><div><h1>Editar perfil</h1><p>@Model.Roles</p></div></div>
+
+<div class="form-card">
+    <form asp-action="EditUserProfile" method="post">
+        <input asp-for="UserId" type="hidden" />
+        <input asp-for="Roles" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="form-grid">
+            <div class="field-group"><label asp-for="GivenName"></label><input asp-for="GivenName" class="form-control app-input" /><span asp-validation-for="GivenName" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="FamilyName"></label><input asp-for="FamilyName" class="form-control app-input" /><span asp-validation-for="FamilyName" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="UserName"></label><input asp-for="UserName" class="form-control app-input" /><span asp-validation-for="UserName" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="Email"></label><input asp-for="Email" class="form-control app-input" /><span asp-validation-for="Email" class="field-error"></span></div>
+        </div>
+        <div class="form-actions"><a asp-action="Users" class="btn btn-quiet">Cancelar</a><button type="submit" class="btn btn-primary app-primary">Guardar</button></div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

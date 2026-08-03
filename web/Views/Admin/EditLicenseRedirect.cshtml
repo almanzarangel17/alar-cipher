@@ -1,0 +1,21 @@
+@model EditLicenseRedirectViewModel
+@{ ViewData["Title"] = "Editar destino"; }
+
+<div class="page-heading compact">
+    <div><h1>Editar destino</h1><p class="license-code">@Model.LicenseNumber</p></div>
+</div>
+<div class="form-card narrow-form">
+    <form asp-action="EditLicenseRedirect" method="post">
+        <input asp-for="LicenseId" type="hidden" />
+        <input asp-for="LicenseNumber" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="field-group">
+            <label asp-for="RedirectTemplate"></label>
+            <input asp-for="RedirectTemplate" class="form-control app-input" placeholder="http://127.0.0.1:5128, cipher://launch o C:\Apps\MiApp" />
+            <small class="form-text">Acepta URL web, protocolo de escritorio o ruta/carpeta sugerida para Cipher Desktop. Puedes usar {licenseNumber}, {userId} y {productCode}.</small>
+            <span asp-validation-for="RedirectTemplate" class="field-error"></span>
+        </div>
+        <div class="form-actions"><a asp-action="Licenses" class="btn btn-quiet">Cancelar</a><button type="submit" class="btn btn-primary app-primary">Guardar y volver a firmar</button></div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

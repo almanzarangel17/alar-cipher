@@ -1,0 +1,19 @@
+@model CreateUserViewModel
+@{ ViewData["Title"] = "Nuevo usuario"; }
+
+<div class="page-heading compact"><div><h1>Nuevo usuario</h1></div></div>
+<div class="form-card">
+    <form asp-action="CreateUser" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="form-grid">
+            <div class="field-group"><label asp-for="GivenName"></label><input asp-for="GivenName" class="form-control app-input" /><span asp-validation-for="GivenName" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="FamilyName"></label><input asp-for="FamilyName" class="form-control app-input" /><span asp-validation-for="FamilyName" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="UserName"></label><input asp-for="UserName" class="form-control app-input" /><span asp-validation-for="UserName" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="Email"></label><input asp-for="Email" class="form-control app-input" /><span asp-validation-for="Email" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="Password"></label><input asp-for="Password" class="form-control app-input" /><span asp-validation-for="Password" class="field-error"></span></div>
+            <div class="field-group"><label asp-for="RoleCode"></label><select asp-for="RoleCode" class="form-select app-input"><option value="customer">Cliente</option><option value="administrator">Administrador</option></select><span asp-validation-for="RoleCode" class="field-error"></span></div>
+        </div>
+        <div class="form-actions"><a asp-action="Users" class="btn btn-quiet">Cancelar</a><button type="submit" class="btn btn-primary app-primary">Crear usuario</button></div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
